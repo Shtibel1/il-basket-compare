@@ -114,6 +114,19 @@ python -m pricecompare report --hosted               # web/data/ shards (nationw
 python -m pricecompare report --max-age-hours 24 --strict   # exit 1 on any warning, e.g. in your own CI
 ```
 
+## Failure isolation
+
+A daily job that talks to 18 chains on 4 portals has to survive any one of them breaking. In `pricecompare update` (the single-city site) each failure costs only what it touches; stale prices are dropped after 3 days:
+
+| What fails | What is lost | What the site shows |
+| --- | --- | --- |
+| A whole portal (down, timeout, blocked IP) | That chain for today | Yesterday's prices for its branches, from the cached snapshot |
+| One branch's price file (missing, truncated, malformed XML) | That branch for today | Yesterday's prices for that branch |
+| One branch's promotion file, or the promotion listing | Those deals | Regular prices |
+| Every chain at once | Today's update | The previous `data.json` is kept and the job fails loudly |
+
+[`tests/test_update.py`](tests/test_update.py) drives the whole `update` pipeline against a fake portal to pin these cases down.
+
 ## Architecture
 
 ```mermaid
@@ -162,7 +175,7 @@ The prices are public: under the Promotion of Competition in the Food Sector Law
 ## Roadmap
 
 - [ ] More portals (Victory, Mahsaney Hashuk, Hazi Hinam)
-- [ ] Several cities in one deployment, with a city picker
+- [x] Several cities in one deployment, with a city picker (hosted nationwide mode)
 - [ ] Price history and "cheapest day" trends
 - [ ] Sharable basket links
 - [ ] English UI option

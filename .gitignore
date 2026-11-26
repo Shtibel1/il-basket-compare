@@ -5,3 +5,6 @@ web/img/
 .cache/
 dist/
 web/data/
+.venv/
+.ruff_cache/
+.pytest_cache/

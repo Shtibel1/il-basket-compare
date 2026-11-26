@@ -53,18 +53,18 @@ def _store_promos(source, files, store_id):
     """Promotions of one store; a missing or broken promo file only costs the deals."""
     fetch = files.get(store_id)
     if not fetch:
-        log.warning("%s store %s: no PromoFull file", chain["key"], store_id)
+        log.warning("%s store %s: no PromoFull file", source.chain["key"], store_id)
         return []
     try:
         return list(promos.parse_promos(fetch()))
     except Exception:
-        log.exception("%s store %s: promotions failed", chain["key"], store_id)
+        log.exception("%s store %s: promotions failed", source.chain["key"], store_id)
         return []
 
 
 def collect_chain(source, region):
     """Return (all region stores, [(store dict, [items], [promos])] for those with a price file)."""
-    key = chain["key"]
+    key = source.chain["key"]
     try:
         stores = {s["store_id"]: s for s in source.stores() if matches_region(s, region)}
         stores = list(stores.values())
@@ -83,7 +83,11 @@ def collect_chain(source, region):
             if not fetch:
                 log.warning("%s store %s: no PriceFull file", key, store["store_id"])
                 continue
-            items = list(parse_prices(fetch()))
+            try:
+                items = list(parse_prices(fetch()))
+            except Exception:  # one broken file costs that branch, not the chain
+                log.exception("%s store %s: price file failed", key, store["store_id"])
+                continue
             deals = _store_promos(source, promo_files, store["store_id"]) if items else []
             log.info("%s store %s (%s): %d items, %d promotions", key, store["store_id"], store["name"], len(items), len(deals))
             if items:

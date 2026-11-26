@@ -5,7 +5,8 @@ Thanks for helping. Bug reports, new chains and new portals are all welcome.
 ## Setup
 
 ```bash
-pip install -r requirements.txt pytest
+pip install -r requirements.txt pytest ruff
+ruff check .   # undefined names, unused imports, syntax errors (CI runs it too)
 pytest -q
 python -m pricecompare serve   # UI on the sample data
 ```

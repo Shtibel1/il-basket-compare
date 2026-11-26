@@ -1,0 +1,6 @@
+# Lint for real bugs only (undefined names, unused imports/variables, syntax errors), not style.
+line-length = 130
+exclude = [".venv"]
+
+[lint]
+select = ["E9", "F"]
